@@ -1,7 +1,7 @@
 import state from './state.js';
 import { scheduleRefresh } from './index.js';
 import { nuiExecute, nuiDump, nuiCloseMenu, nuiTake, nuiCustom } from './nui.js';
-import { setVisible, setInvisible } from './ui.js';
+import { setVisible, setInvisible, cyclePinnedRecipe } from './ui.js';
 import { serializeStorages } from './browser-data.js';
 import { parseStorage } from './calculator/utils.js';
 import {
@@ -351,6 +351,16 @@ window.addEventListener('message', ({ data: eventData }) => {
                         } ${typeof state.cache['trigger_dtccustom']}`
                     );
                     nuiCustom();
+                } else if (
+                    data['trigger_dtcnextrecipe'] != null &&
+                    data['trigger_dtcnextrecipe'] !== state.cache['trigger_dtcnextrecipe']
+                ) {
+                    cyclePinnedRecipe(1);
+                } else if (
+                    data['trigger_dtcprevrecipe'] != null &&
+                    data['trigger_dtcprevrecipe'] !== state.cache['trigger_dtcprevrecipe']
+                ) {
+                    cyclePinnedRecipe(-1);
                 }
             }
         }

@@ -1,6 +1,8 @@
 import state from './state.js';
 import { scheduleRefresh } from './index.js';
 import { nuiSetAutoRecipe } from './nui.js';
+import { log } from './userapp-handler.js';
+import { StepType } from './calculator/types.js';
 import { closeTransfersUI } from './transfers-ui.js';
 import { saveRecipeSettings } from './recipes.js';
 
@@ -775,16 +777,49 @@ function handleNodeClick(e: MouseEvent) {
     const nodeId = node.getAttribute('data-id');
     if (!nodeId) return;
 
-    if (nodeId === state.pinnedNodeId) {
-        state.pinnedNodeId = null;
-        localStorage.removeItem('pinnedNodeId');
-    } else {
-        state.pinnedNodeId = nodeId;
-        localStorage.setItem('pinnedNodeId', nodeId);
-    }
+    setPinnedNode(nodeId === state.pinnedNodeId ? null : nodeId);
+}
+
+function setPinnedNode(nodeId: string | null) {
+    state.pinnedNodeId = nodeId;
+    if (nodeId) localStorage.setItem('pinnedNodeId', nodeId);
+    else localStorage.removeItem('pinnedNodeId');
 
     applyPinnedNodeStyling();
     updatePinPanel();
+}
+
+/** Pins the next (1) or previous (-1) recipe, ordered as laid out in the graph: left to right, then top to bottom. */
+export function cyclePinnedRecipe(step: 1 | -1) {
+    const graph = state.currentRouteData?.graph;
+    const wrapper = document.querySelector('.graph-wrapper:not([style*="opacity: 0"])');
+    if (!graph || !wrapper) return;
+
+    const recipeNodes = new Map(
+        graph.nodes.filter((node) => node.data.steps[0]?.solution.type === StepType.Recipe).map((n) => [n.id, n])
+    );
+    // Layout coordinates from the node rects, so this also works while the graph is hidden in-game
+    const ordered = [...wrapper.querySelectorAll('.node')]
+        .filter((el) => recipeNodes.has(el.getAttribute('data-id') ?? ''))
+        .map((el) => {
+            const rect = el.querySelector('rect');
+            return {
+                id: el.getAttribute('data-id')!,
+                x: parseFloat(rect?.getAttribute('x') ?? '0'),
+                y: parseFloat(rect?.getAttribute('y') ?? '0')
+            };
+        })
+        .sort((a, b) => a.x - b.x || a.y - b.y);
+    if (ordered.length === 0) return;
+
+    const current = ordered.findIndex(({ id }) => id === state.pinnedNodeId);
+    const next =
+        current === -1 ? (step > 0 ? 0 : ordered.length - 1) : (current + step + ordered.length) % ordered.length;
+    const nodeId = ordered[next].id;
+
+    setPinnedNode(nodeId);
+    const label = recipeNodes.get(nodeId)!.label.split('\n').slice(0, 2).join(' – ');
+    log(`~g~[DTC]~w~ Pinned ${next + 1}/${ordered.length}: ${label}`);
 }
 
 function handleBlurActive() {

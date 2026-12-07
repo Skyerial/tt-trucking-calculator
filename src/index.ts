@@ -389,6 +389,9 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             '*'
         );
+
+        window.parent.postMessage({ type: 'registerTrigger', trigger: 'dtcnextrecipe', name: 'DTC Next Recipe' }, '*');
+        window.parent.postMessage({ type: 'registerTrigger', trigger: 'dtcprevrecipe', name: 'DTC Previous Recipe' }, '*');
     }, 250);
 
     setTimeout(() => {
