@@ -1373,10 +1373,23 @@ node-opacity-10 g > text:not(.node text) {
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     position: relative;
     overflow: hidden;
+}
+
+#pinned-recipe > svg {
+    flex: 1;
+    min-height: 0;
+}
+
+.pinned-sources {
+    width: 100%;
+    font-size: 11px;
+    line-height: 1.3;
+    text-shadow: 0 0 3px #000;
 }
 
 .pin-panel-resize {

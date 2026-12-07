@@ -266,13 +266,37 @@ export function updatePinPanel() {
 
         // Create a viewBox that frames the node with some padding
         const padding = 10;
-        svgContainer.setAttribute(
-            'viewBox',
-            `${rectX - padding} ${rectY - padding} ${rectWidth + padding * 2} ${rectHeight + padding * 2}`
-        );
+        const viewBoxWidth = rectWidth + padding * 2;
+        const viewBoxHeight = rectHeight + padding * 2;
+        svgContainer.setAttribute('viewBox', `${rectX - padding} ${rectY - padding} ${viewBoxWidth} ${viewBoxHeight}`);
 
         svgContainer.appendChild(clonedNode);
         pinnedRecipe.appendChild(svgContainer);
+
+        // Where each ingredient comes from (incoming links of the pinned node): "<storage/site>: <item> ×<amount>"
+        const graph = state.currentRouteData?.graph;
+        const sources = (graph?.links ?? []).filter((link) => link.target === state.pinnedNodeId);
+        if (graph && sources.length > 0) {
+            const list = document.createElement('div');
+            list.className = 'pinned-sources';
+            for (const link of sources) {
+                const source = graph.nodes.find((node) => node.id === link.source);
+                const sourceName = source?.label.split('\n').slice(0, 2).join(' – ') ?? link.source;
+                const row = document.createElement('div');
+                row.textContent = `${sourceName}: ${link.data.item} ×${link.data.amount.toLocaleString()}`;
+                list.appendChild(row);
+            }
+            pinnedRecipe.appendChild(list);
+
+            // Match the node's ingredient text (font-size 11 in SVG units) at the SVG's on-screen scale.
+            // Re-measured a few times because a bigger list shrinks the SVG, which shrinks the scale.
+            for (let i = 0; i < 3; i++) {
+                const box = svgContainer.getBoundingClientRect();
+                const scale = Math.min(box.width / viewBoxWidth, box.height / viewBoxHeight);
+                if (!(scale > 0)) break; // panel hidden: keep the CSS default
+                list.style.fontSize = `${11 * scale}px`;
+            }
+        }
     } catch (e) {
         console.error('Error in pin panel rendering:', e);
         pinnedRecipe.innerHTML = `<div style="text-align:center;padding:20px;">Error</div>`;
