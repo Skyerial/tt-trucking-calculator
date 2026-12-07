@@ -282,9 +282,16 @@ export function updatePinPanel() {
             for (const link of sources) {
                 const source = graph.nodes.find((node) => node.id === link.source);
                 const sourceName = source?.label.split('\n').slice(0, 2).join(' – ') ?? link.source;
-                const row = document.createElement('div');
-                row.textContent = `${sourceName}: ${link.data.item} ×${link.data.amount.toLocaleString()}`;
-                list.appendChild(row);
+                const card = document.createElement('div');
+                card.className = 'pinned-source-card';
+                const site = document.createElement('div');
+                site.className = 'pinned-source-site';
+                site.textContent = sourceName;
+                const amount = document.createElement('div');
+                amount.className = 'pinned-source-amount';
+                amount.textContent = `${link.data.item} ×${link.data.amount.toLocaleString()}`;
+                card.append(site, amount);
+                list.appendChild(card);
             }
             pinnedRecipe.appendChild(list);
 
