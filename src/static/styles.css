@@ -1385,31 +1385,32 @@ node-opacity-10 g > text:not(.node text) {
     min-height: 0;
 }
 
+/* All requirements of the pinned recipe in one card */
 .pinned-sources {
+    box-sizing: border-box;
     width: 100%;
     font-size: 11px;
-    line-height: 1.3;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4em;
-    justify-content: center;
-    padding-top: 0.4em;
-}
-
-.pinned-source-card {
-    background: rgba(20, 20, 20, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    line-height: 1.4;
+    margin-top: 0.4em;
+    padding: 0.4em 0.8em;
+    background: #e6e6e6;
+    color: #000;
     border-radius: 0.4em;
-    padding: 0.3em 0.7em;
-    text-align: center;
 }
 
-.pinned-source-site {
-    opacity: 0.75;
+.pinned-source-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.pinned-source-row + .pinned-source-row {
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .pinned-source-amount {
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .pin-panel-resize {
