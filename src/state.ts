@@ -24,6 +24,8 @@ const DEFAULT_API_URL = 'https://tycoon-2epova.users.cfx.re/status/';
 const ALTERNATIVE_API_URL = 'https://d.ttstats.eu/public-main/status/';
 const NUI_TIMEOUT = 10;
 const NUI_RETRIES = 300;
+const NUI_REOPEN_RETRIES = 3000; // 30s for the player to press E when the game closed the menu mid-sequence
+const NUI_OPTIONAL_RETRIES = 30; // optional menu options are checked after the menu has loaded, so fail fast
 const NUI_SUBMIT_TIMEOUT = 5;
 const NUI_SUBMIT_RETRIES = 200;
 const NUI_EXTRA_DELAY = 10;
@@ -52,6 +54,8 @@ const state: {
     ALTERNATIVE_API_URL: string;
     NUI_TIMEOUT: number;
     NUI_RETRIES: number;
+    NUI_OPTIONAL_RETRIES: number;
+    NUI_REOPEN_RETRIES: number;
     NUI_SUBMIT_TIMEOUT: number;
     NUI_SUBMIT_RETRIES: number;
     NUI_EXTRA_DELAY: number;
@@ -124,6 +128,8 @@ const state: {
     ALTERNATIVE_API_URL,
     NUI_TIMEOUT,
     NUI_RETRIES,
+    NUI_OPTIONAL_RETRIES,
+    NUI_REOPEN_RETRIES,
     NUI_SUBMIT_TIMEOUT,
     NUI_SUBMIT_RETRIES,
     NUI_EXTRA_DELAY,

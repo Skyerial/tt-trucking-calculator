@@ -18,7 +18,8 @@ function generateNuiExecuteActionsData(actions: { item: Item; amount: number; st
             actions: [
                 { action: storage === 'inventory' ? OPEN_STORAGE : TAKE_TO_TRUNK, mod: 0 },
                 { action: storage === 'inventory' ? TAKE : storage, mod: 0 },
-                { action: item.vrpName, mod: amount === Number.MAX_SAFE_INTEGER ? -1 : 0 }
+                // Optional: the storage may only hold some of the ingredients, skip the ones it doesn't have
+                { action: item.vrpName, mod: amount === Number.MAX_SAFE_INTEGER ? -1 : 0, optional: true }
             ],
             amount: amount === Number.MAX_SAFE_INTEGER ? 0 : amount
         });
@@ -392,8 +393,24 @@ async function submitMenu(choice: string, mod = 0) {
     }
 }
 
+function menuHasOption(action: string) {
+    return (state.cache.menu_choices ?? []).findIndex((a: [string, string]) => matchesMenuOption(a, action)) !== -1;
+}
+
+async function menuBackTo(action: string, maxDepth = 5) {
+    for (let i = 0; i < maxDepth && state.cache.menu_open && !menuHasOption(action); i++) {
+        const previousChoices = JSON.stringify(state.cache.menu_choices);
+        window.parent.postMessage({ type: 'forceMenuBack' }, '*');
+        await sleepUntil(
+            () => !state.cache.menu_open || JSON.stringify(state.cache.menu_choices) !== previousChoices,
+            state.NUI_SUBMIT_RETRIES,
+            state.NUI_SUBMIT_TIMEOUT
+        ).catch(() => console.warn('Menu back check timed out, continuing...'));
+    }
+}
+
 async function executeActions(
-    executionActions: { actions: { action: string; mod: number }[]; amount: number }[],
+    executionActions: { actions: { action: string; mod: number; optional?: boolean }[]; amount: number }[],
     autoCloseMenu = true
 ) {
     try {
@@ -401,18 +418,37 @@ async function executeActions(
             throw new Error('Already executing NUI actions');
         }
         state.executingNuiActions = true;
-        const { NUI_RETRIES, NUI_TIMEOUT, NUI_EXTRA_DELAY, cache } = state;
+        const { NUI_RETRIES, NUI_OPTIONAL_RETRIES, NUI_REOPEN_RETRIES, NUI_TIMEOUT, NUI_EXTRA_DELAY, cache } = state;
 
-        for (const { actions, amount } of executionActions) {
-            for (const { action, mod } of actions) {
-                await sleepUntil(
-                    () =>
-                        cache.menu_open &&
-                        (cache.menu_choices ?? []).findIndex((a: [string, string]) => matchesMenuOption(a, action)) !== -1,
-                    NUI_RETRIES,
-                    NUI_TIMEOUT,
-                    `Could not find option '${action}' in menu, exiting...`
-                );
+        executionLoop: for (const [index, { actions, amount }] of executionActions.entries()) {
+            // Keep the menu open between steps: go back to where the next step starts instead of closing it
+            if (index > 0) {
+                await menuBackTo(actions[0].action);
+                // The game closed the menu anyway and there is no command to re-open a storage: wait for E
+                if (!cache.menu_open) {
+                    log('~y~[DTC]~w~ Press ~g~E~w~ to continue.');
+                    await sleepUntil(
+                        () => cache.menu_open,
+                        NUI_REOPEN_RETRIES,
+                        NUI_TIMEOUT,
+                        'Menu was not re-opened, exiting...'
+                    );
+                }
+            }
+
+            for (const { action, mod, optional } of actions) {
+                try {
+                    await sleepUntil(
+                        () => cache.menu_open && menuHasOption(action),
+                        optional ? NUI_OPTIONAL_RETRIES : NUI_RETRIES,
+                        NUI_TIMEOUT,
+                        `Could not find option '${action}' in menu, exiting...`
+                    );
+                } catch (e) {
+                    if (!optional) throw e;
+                    log(`~y~[DTC]~w~ '${action}' not in this storage, skipping.`);
+                    continue executionLoop;
+                }
 
                 const option = cache.menu_choices.find((a: [string, string]) => matchesMenuOption(a, action))[0];
 
@@ -432,8 +468,6 @@ async function executeActions(
             }
 
             await sleep(NUI_EXTRA_DELAY);
-
-            if (autoCloseMenu && cache.menu_open) await nuiCloseMenu(true);
         }
 
         await sleep(NUI_TIMEOUT);
