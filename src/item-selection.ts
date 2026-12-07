@@ -3,6 +3,7 @@ import { scheduleRefresh } from './index.js';
 import { ITEMS } from './calculator/data.js';
 import { canProduceItem } from './calculator/utils.js';
 import { ItemId } from './calculator/types.js';
+import { getActiveStoragesCopy } from './browser-utils.js';
 
 export function getSelectedItems() {
     // Return the array of selected items for the calculation
@@ -47,6 +48,15 @@ function addItem() {
 
     // Refresh the graph immediately after adding the item
     scheduleRefresh();
+}
+
+/** Sets the amount to as many of the selected item as fit in the active truck storages (cab + trailer). */
+function fillTruckAmount() {
+    const item = ITEMS[(document.getElementById('itemType') as HTMLInputElement).value as ItemId];
+    if (!item || item.weight <= 0) return;
+
+    const capacity = getActiveStoragesCopy(false).reduce((sum, { storage }) => sum + (storage.size ?? 0), 0);
+    (document.getElementById('amount') as HTMLInputElement).value = Math.floor(capacity / item.weight).toString();
 }
 
 function removeItem(index: number) {
@@ -257,6 +267,7 @@ export function loadSelectedItems() {
 }
 
 (window as any).addItem = addItem;
+(window as any).fillTruckAmount = fillTruckAmount;
 (window as any).removeItem = removeItem;
 (window as any).editItem = editItem;
 (window as any).saveItemEdit = saveItemEdit;
