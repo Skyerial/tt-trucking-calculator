@@ -213,6 +213,10 @@ export function toggleWindowedMode(enabled: boolean) {
 export function updatePinPanel() {
     const pinnedRecipe = document.getElementById('pinned-recipe')!;
 
+    // The panel's width is user-controlled; its height always follows the content (node + requirements).
+    // Overrides the height set when loading, resizing or resetting the panel, which all re-render through here.
+    document.getElementById('pin-panel')!.style.height = 'auto';
+
     try {
         if (!state.pinnedNodeId) {
             pinnedRecipe.innerHTML = '<p>No recipe pinned.</p>';
@@ -258,16 +262,20 @@ export function updatePinPanel() {
         const rectWidth = parseFloat(originalRect.getAttribute('width') ?? '0');
         const rectHeight = parseFloat(originalRect.getAttribute('height') ?? '0');
 
-        // Create the svg container
-        const svgContainer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svgContainer.setAttribute('width', '100%');
-        svgContainer.setAttribute('height', '100%');
-        svgContainer.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-
         // Create a viewBox that frames the node with some padding
         const padding = 10;
         const viewBoxWidth = rectWidth + padding * 2;
         const viewBoxHeight = rectHeight + padding * 2;
+
+        // Scale the node to the panel's width; the requirements card uses the same scale so its text matches
+        const availableWidth = pinnedRecipe.clientWidth;
+        const scale = availableWidth > 0 ? availableWidth / viewBoxWidth : 1; // 0 while the panel is hidden
+
+        // Create the svg container
+        const svgContainer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svgContainer.setAttribute('width', String(viewBoxWidth * scale));
+        svgContainer.setAttribute('height', String(viewBoxHeight * scale));
+        svgContainer.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         svgContainer.setAttribute('viewBox', `${rectX - padding} ${rectY - padding} ${viewBoxWidth} ${viewBoxHeight}`);
 
         svgContainer.appendChild(clonedNode);
@@ -293,16 +301,9 @@ export function updatePinPanel() {
                 row.append(site, amount);
                 list.appendChild(row);
             }
+            // Same size as the node's ingredient text (font-size 11 in SVG units)
+            list.style.fontSize = `${11 * scale}px`;
             pinnedRecipe.appendChild(list);
-
-            // Match the node's ingredient text (font-size 11 in SVG units) at the SVG's on-screen scale.
-            // Re-measured a few times because a bigger list shrinks the SVG, which shrinks the scale.
-            for (let i = 0; i < 3; i++) {
-                const box = svgContainer.getBoundingClientRect();
-                const scale = Math.min(box.width / viewBoxWidth, box.height / viewBoxHeight);
-                if (!(scale > 0)) break; // panel hidden: keep the CSS default
-                list.style.fontSize = `${11 * scale}px`;
-            }
         }
     } catch (e) {
         console.error('Error in pin panel rendering:', e);
