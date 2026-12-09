@@ -24,6 +24,7 @@ import { getSelectedItems, updateSelectedItemsList } from './item-selection.js';
 import './recipes.js';
 import { loadStored, serializeStorages } from './browser-data.js';
 import './userapp-handler.js';
+import './money-per-hour.js';
 
 async function saveApiKey() {
     const errorDiv = document.getElementById('error');
