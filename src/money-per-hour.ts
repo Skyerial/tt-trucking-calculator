@@ -51,8 +51,12 @@ function onGameData(data: Record<string, any>) {
         finishCurrent();
         current = { name: live.job, startMoney: money, startTime: now, money, time: now };
     } else {
+        const changed = current.money !== money;
         current.money = money;
         current.time = now;
+        save();
+        if (changed) render();
+        return;
     }
     save();
     render();
@@ -200,5 +204,5 @@ document.addEventListener('DOMContentLoaded', () => {
     makeDraggable(document.getElementById('mph-panel')!);
     render();
     window.parent.postMessage({ type: 'getNamedData', keys: ['wallet', 'bank', 'job'] }, '*');
-    setInterval(render, 10000);
+    setInterval(render, 60000);
 });
