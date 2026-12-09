@@ -2666,3 +2666,10 @@ input[type='number'] {
     color: #999;
     font-style: italic;
 }
+
+/* Money per Hour panel keeps a solid background, regardless of Pin Panel Opacity, to stay readable in game */
+#mph-panel {
+    background-color: rgba(24, 26, 32, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
