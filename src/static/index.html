@@ -292,12 +292,11 @@
                             Money per Hour <span class="submenu-toggle">▼</span>
                         </div>
                         <div class="submenu-content route-info-content">
-                            <div class="item-add-row">
-                                <input type="text" id="job-name" list="job-names" placeholder="Job" style="min-width: 0; flex: 2" />
-                                <datalist id="job-names"></datalist>
-                                <input type="number" id="job-money" placeholder="$ earned" min="0" style="min-width: 0; flex: 2" />
-                                <input type="number" id="job-minutes" placeholder="Minutes" min="0" style="min-width: 0; flex: 1" />
-                                <button id="job-add" class="add-item-btn">Add</button>
+                            <div class="route-info-row">
+                                <label for="showMoneyPerHourPinned" class="route-info-label"
+                                    >Show Money per Hour panel (checked jobs only):</label
+                                >
+                                <input type="checkbox" id="showMoneyPerHourPinned" />
                             </div>
                             <div id="job-list"></div>
                         </div>
@@ -326,6 +325,16 @@
                     </div>
                 </div>
                 <div class="resize-handle"></div>
+            </div>
+            <div
+                id="mph-panel"
+                class="pin-panel hidden"
+                style="top: auto; bottom: 10px; height: auto; min-height: 0; padding-bottom: 6px"
+            >
+                <div class="panel-header">
+                    <div class="panel-title">Money per Hour</div>
+                </div>
+                <div id="mph-panel-content" style="padding: 0 12px"></div>
             </div>
             <div id="console-container" class="console-container hidden">
                 <div class="console-header">
