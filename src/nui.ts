@@ -422,18 +422,16 @@ async function executeActions(
 
         executionLoop: for (const [index, { actions, amount }] of executionActions.entries()) {
             // Keep the menu open between steps: go back to where the next step starts instead of closing it
-            if (index > 0) {
-                await menuBackTo(actions[0].action);
-                // The game closed the menu anyway and there is no command to re-open a storage: wait for E
-                if (!cache.menu_open) {
-                    log('~y~[DTC]~w~ Press ~g~E~w~ to continue.');
-                    await sleepUntil(
-                        () => cache.menu_open,
-                        NUI_REOPEN_RETRIES,
-                        NUI_TIMEOUT,
-                        'Menu was not re-opened, exiting...'
-                    );
-                }
+            if (index > 0) await menuBackTo(actions[0].action);
+            // Menu not open yet, or the game closed it, and there is no command to (re-)open a storage: wait for E
+            if (!cache.menu_open) {
+                log(`~y~[DTC]~w~ Press ~g~E~w~ to ${index > 0 ? 'continue' : 'start'}.`);
+                await sleepUntil(
+                    () => cache.menu_open,
+                    NUI_REOPEN_RETRIES,
+                    NUI_TIMEOUT,
+                    'Menu was not opened, exiting...'
+                );
             }
 
             for (const { action, mod, optional } of actions) {
