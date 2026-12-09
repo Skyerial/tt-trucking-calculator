@@ -11265,7 +11265,7 @@ export const VEHICLE_STORAGES: Record<string, Storage> = {
     docktrailer: {
         name: 'MK8',
         id: 'docktrailer',
-        vrpName: 'Container Trailer (MK8) (docktrailer)',
+        vrpName: 'Container Trailer (MK7) (docktrailer)',
         positions: [],
         size: 2500,
         fee: 0,
